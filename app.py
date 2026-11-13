@@ -2,11 +2,14 @@
 """CPS 310 Recipe & Meal Planner application."""
 
 from recipe_utils import (
+    DAYS_OF_WEEK,
+    assign_recipe_to_day,
+    display_meal_plan,
     filter_by_category,
     load_config,
     load_recipes,
-    search_by_name,
     search_by_ingredient,
+    search_by_name,
 )
 
 
@@ -59,6 +62,8 @@ def main():
     config = load_config("config.json")
     recipes = load_recipes(config["recipe_file"])
 
+    meal_plan = {}
+
     while True:
         print(f"\n{config['app_title']}")
         print("=" * len(config["app_title"]))
@@ -67,7 +72,9 @@ def main():
         print("3. Filter recipes by category")
         print("4. View recipe details")
         print("5. Search recipes by ingredient")
-        print("6. Exit")
+        print("6. Assign recipe to a day")
+        print("7. View weekly meal plan")
+        print("8. Exit")
 
         choice = input("\nChoose an option: ").strip()
 
@@ -91,11 +98,30 @@ def main():
             list_recipes(results)
 
         elif choice == "6":
+            print("\nDays:", ", ".join(DAYS_OF_WEEK))
+            day = input("Enter a day: ").strip()
+
+            list_recipes(recipes)
+            recipe_name = input("Enter recipe name: ").strip()
+
+            success = assign_recipe_to_day(
+                meal_plan, day, recipe_name, recipes
+            )
+
+            if success:
+                print("Recipe assigned successfully!")
+            else:
+                print("Invalid day or recipe name.")
+
+        elif choice == "7":
+            display_meal_plan(meal_plan)
+
+        elif choice == "8":
             print("Goodbye!")
             break
 
         else:
-            print("Invalid option. Please choose 1-6.")
+            print("Invalid option. Please choose 1-8.")
 
 
 if __name__ == "__main__":
