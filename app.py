@@ -1,6 +1,13 @@
-"""CPS 310 Recipe & Meal Planner starter application."""
 
-from recipe_utils import filter_by_category, load_config, load_recipes, search_by_name
+"""CPS 310 Recipe & Meal Planner application."""
+
+from recipe_utils import (
+    filter_by_category,
+    load_config,
+    load_recipes,
+    search_by_name,
+    search_by_ingredient,
+)
 
 
 def display_recipe(recipe):
@@ -48,7 +55,7 @@ def choose_recipe(recipes):
 
 
 def main():
-    """Run the starter Recipe & Meal Planner."""
+    """Run the Recipe & Meal Planner."""
     config = load_config("config.json")
     recipes = load_recipes(config["recipe_file"])
 
@@ -59,25 +66,36 @@ def main():
         print("2. Search recipes by name")
         print("3. Filter recipes by category")
         print("4. View recipe details")
-        print("5. Exit")
+        print("5. Search recipes by ingredient")
+        print("6. Exit")
 
         choice = input("\nChoose an option: ").strip()
 
         if choice == "1":
             list_recipes(recipes)
+
         elif choice == "2":
             term = input("Enter recipe name: ").strip()
             list_recipes(search_by_name(recipes, term))
+
         elif choice == "3":
             category = input("Enter category: ").strip()
             list_recipes(filter_by_category(recipes, category))
+
         elif choice == "4":
             choose_recipe(recipes)
+
         elif choice == "5":
+            ingredient = input("Enter ingredient name: ").strip()
+            results = search_by_ingredient(recipes, ingredient)
+            list_recipes(results)
+
+        elif choice == "6":
             print("Goodbye!")
             break
+
         else:
-            print("Invalid option. Please choose 1-5.")
+            print("Invalid option. Please choose 1-6.")
 
 
 if __name__ == "__main__":
