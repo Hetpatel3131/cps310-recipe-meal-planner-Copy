@@ -1,8 +1,15 @@
-"""Tests for the starter Recipe & Meal Planner."""
+
+"""Tests for the Recipe & Meal Planner."""
 
 import json
 
-from recipe_utils import filter_by_category, load_config, load_recipes, search_by_name
+from recipe_utils import (
+    filter_by_category,
+    load_config,
+    load_recipes,
+    search_by_name,
+    search_by_ingredient,
+)
 
 
 def test_search_by_name_finds_partial_match():
@@ -79,3 +86,62 @@ def test_load_recipes_reads_json(tmp_path):
     ]
     recipe_file.write_text(json.dumps(sample), encoding="utf-8")
     assert load_recipes(recipe_file) == sample
+
+
+# Tests for Search by Ingredient
+
+
+def test_search_by_ingredient_finds_match():
+    recipes = [
+        {"name": "Pasta", "ingredients": [{"name": "tomato"}]},
+        {"name": "Rice", "ingredients": [{"name": "rice"}]},
+    ]
+
+    result = search_by_ingredient(recipes, "tomato")
+
+    assert len(result) == 1
+    assert result[0]["name"] == "Pasta"
+
+
+def test_search_by_ingredient_ignores_case():
+    recipes = [
+        {"name": "Pasta", "ingredients": [{"name": "Tomato"}]},
+    ]
+
+    result = search_by_ingredient(recipes, "TOMATO")
+
+    assert len(result) == 1
+
+
+def test_search_by_ingredient_no_match():
+    recipes = [
+        {"name": "Pasta", "ingredients": [{"name": "tomato"}]},
+    ]
+
+    result = search_by_ingredient(recipes, "chicken")
+
+    assert result == []
+
+
+def test_search_by_ingredient_empty_input():
+    recipes = [
+        {"name": "Pasta", "ingredients": [{"name": "tomato"}]},
+    ]
+
+    result = search_by_ingredient(recipes, "")
+
+    assert result == []
+
+
+def test_search_by_ingredient_multiple_matches():
+    recipes = [
+        {"name": "Pasta", "ingredients": [{"name": "tomato"}]},
+        {"name": "Soup", "ingredients": [{"name": "tomato"}]},
+        {"name": "Rice", "ingredients": [{"name": "rice"}]},
+    ]
+
+    result = search_by_ingredient(recipes, "tomato")
+
+    assert len(result) == 2
+    assert result[0]["name"] == "Pasta"
+    assert result[1]["name"] == "Soup"
