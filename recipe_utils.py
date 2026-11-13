@@ -1,3 +1,4 @@
+
 """Utility functions for the Recipe & Meal Planner."""
 
 import json
@@ -33,3 +34,21 @@ def filter_by_category(recipes, category):
         for recipe in recipes
         if recipe["category"].lower() == category
     ]
+
+
+def search_by_ingredient(recipes, search_term):
+    """Find recipes containing a specific ingredient."""
+    search_term = search_term.strip().lower()
+
+    if not search_term:
+        return []
+
+    matches = []
+
+    for recipe in recipes:
+        for ingredient in recipe["ingredients"]:
+            if search_term in ingredient["name"].lower():
+                matches.append(recipe)
+                break
+
+    return matches
