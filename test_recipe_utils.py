@@ -3,7 +3,11 @@
 
 import json
 
+
 from recipe_utils import (
+    DAYS_OF_WEEK,
+    assign_recipe_to_day,
+    display_meal_plan,
     filter_by_category,
     load_config,
     load_recipes,
@@ -145,3 +149,89 @@ def test_search_by_ingredient_multiple_matches():
     assert len(result) == 2
     assert result[0]["name"] == "Pasta"
     assert result[1]["name"] == "Soup"
+
+
+
+# Tests for Meal Planning
+
+
+def test_assign_recipe_to_monday():
+    recipes = [{"name": "Tomato Basil Pasta"}]
+    meal_plan = {}
+
+    result = assign_recipe_to_day(
+        meal_plan, "Monday", "Tomato Basil Pasta", recipes
+    )
+
+    assert result is True
+    assert meal_plan["Monday"] == "Tomato Basil Pasta"
+
+
+def test_assign_recipe_to_invalid_day():
+    recipes = [{"name": "Tomato Basil Pasta"}]
+    meal_plan = {}
+
+    result = assign_recipe_to_day(
+        meal_plan, "Holiday", "Tomato Basil Pasta", recipes
+    )
+
+    assert result is False
+    assert meal_plan == {}
+
+
+def test_assign_recipe_to_invalid_recipe():
+    recipes = [{"name": "Tomato Basil Pasta"}]
+    meal_plan = {}
+
+    result = assign_recipe_to_day(
+        meal_plan, "Tuesday", "Pizza", recipes
+    )
+
+    assert result is False
+    assert meal_plan == {}
+
+
+def test_assign_recipe_ignores_uppercase():
+    recipes = [{"name": "Tomato Basil Pasta"}]
+    meal_plan = {}
+
+    result = assign_recipe_to_day(
+        meal_plan, "MONDAY", "TOMATO BASIL PASTA", recipes
+    )
+
+    assert result is True
+    assert meal_plan["Monday"] == "Tomato Basil Pasta"
+
+
+def test_assign_recipe_replaces_existing_meal():
+    recipes = [
+        {"name": "Tomato Basil Pasta"},
+        {"name": "Berry Smoothie"},
+    ]
+    meal_plan = {"Monday": "Tomato Basil Pasta"}
+
+    result = assign_recipe_to_day(
+        meal_plan, "Monday", "Berry Smoothie", recipes
+    )
+
+    assert result is True
+    assert meal_plan["Monday"] == "Berry Smoothie"
+
+
+def test_meal_plan_supports_all_seven_days():
+    assert len(DAYS_OF_WEEK) == 7
+    assert DAYS_OF_WEEK[0] == "Monday"
+    assert DAYS_OF_WEEK[-1] == "Sunday"
+
+
+def test_display_meal_plan(capsys):
+    meal_plan = {"Monday": "Tomato Basil Pasta"}
+
+    display_meal_plan(meal_plan)
+
+    output = capsys.readouterr().out
+
+    assert "Monday: Tomato Basil Pasta" in output
+    assert "Tuesday: No meal assigned" in output
+    assert "Sunday: No meal assigned" in output
+
