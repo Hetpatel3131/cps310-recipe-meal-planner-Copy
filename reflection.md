@@ -76,11 +76,11 @@ I ran `python3 -m pytest -v` on my Mac, and all 19 tests passed.
 
 **Describe a bug, mistake, or unexpected behavior.**
 
-One possible mistake I checked for was entering a day that does not exist, such as "Holiday." Without validation, the program could accept an invalid day.
+One possible problem I checked was entering an invalid day when assigning recipes. I wanted to make sure the program would not accept a day such as "Holiday."
 
-I tested this situation using `test_assign_recipe_to_invalid_day()`. The function returns `False` and leaves the meal plan unchanged.
+I added validation in `assign_recipe_to_day()` and tested it using `test_assign_recipe_to_invalid_day()`.
 
-The test passed, confirming that this invalid input is handled correctly.
+The test passed and confirmed that an invalid day does not change the meal plan. This was a possible problem I tested for rather than a bug I discovered after writing the code.
 
 ## 9. Current Code Quality
 
