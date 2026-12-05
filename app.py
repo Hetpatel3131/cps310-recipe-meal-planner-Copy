@@ -4,8 +4,10 @@
 from recipe_utils import (
     DAYS_OF_WEEK,
     assign_recipe_to_day,
+    display_grocery_list,
     display_meal_plan,
     filter_by_category,
+    generate_grocery_list,
     load_config,
     load_recipes,
     search_by_ingredient,
@@ -23,7 +25,10 @@ def display_recipe(recipe):
     print(f"Cook time: {recipe['cook_time']} minutes")
     print("Ingredients:")
     for ingredient in recipe["ingredients"]:
-        print(f"- {ingredient['quantity']} {ingredient['unit']} {ingredient['name']}")
+        print(
+            f"- {ingredient['quantity']} "
+            f"{ingredient['unit']} {ingredient['name']}"
+        )
 
 
 def list_recipes(recipes):
@@ -41,6 +46,7 @@ def list_recipes(recipes):
 def choose_recipe(recipes):
     """Prompt the user to select and view a recipe."""
     list_recipes(recipes)
+
     if not recipes:
         return
 
@@ -67,6 +73,7 @@ def main():
     while True:
         print(f"\n{config['app_title']}")
         print("=" * len(config["app_title"]))
+
         print("1. List all recipes")
         print("2. Search recipes by name")
         print("3. Filter recipes by category")
@@ -74,7 +81,8 @@ def main():
         print("5. Search recipes by ingredient")
         print("6. Assign recipe to a day")
         print("7. View weekly meal plan")
-        print("8. Exit")
+        print("8. Generate grocery list")
+        print("9. Exit")
 
         choice = input("\nChoose an option: ").strip()
 
@@ -93,8 +101,14 @@ def main():
             choose_recipe(recipes)
 
         elif choice == "5":
-            ingredient = input("Enter ingredient name: ").strip()
-            results = search_by_ingredient(recipes, ingredient)
+            ingredient = input(
+                "Enter ingredient name: "
+            ).strip()
+
+            results = search_by_ingredient(
+                recipes, ingredient
+            )
+
             list_recipes(results)
 
         elif choice == "6":
@@ -102,7 +116,9 @@ def main():
             day = input("Enter a day: ").strip()
 
             list_recipes(recipes)
-            recipe_name = input("Enter recipe name: ").strip()
+            recipe_name = input(
+                "Enter recipe name: "
+            ).strip()
 
             success = assign_recipe_to_day(
                 meal_plan, day, recipe_name, recipes
@@ -117,11 +133,20 @@ def main():
             display_meal_plan(meal_plan)
 
         elif choice == "8":
+            try:
+                grocery_list = generate_grocery_list(
+                    meal_plan, recipes
+                )
+                display_grocery_list(grocery_list)
+            except ValueError as error:
+                print(f"Unable to generate grocery list: {error}")
+
+        elif choice == "9":
             print("Goodbye!")
             break
 
         else:
-            print("Invalid option. Please choose 1-8.")
+            print("Invalid option. Please choose 1-9.")
 
 
 if __name__ == "__main__":
