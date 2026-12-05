@@ -3,17 +3,23 @@
 
 import json
 
+import pytest
 
 from recipe_utils import (
     DAYS_OF_WEEK,
     assign_recipe_to_day,
+    display_grocery_list,
     display_meal_plan,
     filter_by_category,
+    generate_grocery_list,
     load_config,
     load_recipes,
-    search_by_name,
     search_by_ingredient,
+    search_by_name,
 )
+
+
+# Tests for Existing Recipe Functions
 
 
 def test_search_by_name_finds_partial_match():
@@ -22,7 +28,9 @@ def test_search_by_name_finds_partial_match():
         {"name": "Berry Smoothie", "category": "Snack"},
     ]
     result = search_by_name(recipes, "chicken")
-    assert result == [{"name": "Chicken Alfredo", "category": "Dinner"}]
+    assert result == [
+        {"name": "Chicken Alfredo", "category": "Dinner"}
+    ]
 
 
 def test_search_by_name_is_case_insensitive():
@@ -31,11 +39,15 @@ def test_search_by_name_is_case_insensitive():
         {"name": "Berry Smoothie", "category": "Snack"},
     ]
     result = search_by_name(recipes, "SMOOTHIE")
-    assert result == [{"name": "Berry Smoothie", "category": "Snack"}]
+    assert result == [
+        {"name": "Berry Smoothie", "category": "Snack"}
+    ]
 
 
 def test_search_by_name_returns_empty_list_when_no_match():
-    recipes = [{"name": "Chicken Alfredo", "category": "Dinner"}]
+    recipes = [
+        {"name": "Chicken Alfredo", "category": "Dinner"}
+    ]
     assert search_by_name(recipes, "pizza") == []
 
 
@@ -53,7 +65,9 @@ def test_filter_by_category_returns_matching_recipes():
 
 
 def test_filter_by_category_is_case_insensitive():
-    recipes = [{"name": "Chicken Alfredo", "category": "Dinner"}]
+    recipes = [
+        {"name": "Chicken Alfredo", "category": "Dinner"}
+    ]
     assert filter_by_category(recipes, "dinner") == [
         {"name": "Chicken Alfredo", "category": "Dinner"}
     ]
@@ -71,7 +85,9 @@ def test_load_config_reads_json(tmp_path):
         ),
         encoding="utf-8",
     )
+
     result = load_config(config_file)
+
     assert result["app_title"] == "Test Planner"
     assert result["default_servings"] == 2
 
@@ -88,7 +104,12 @@ def test_load_recipes_reads_json(tmp_path):
             "ingredients": [],
         }
     ]
-    recipe_file.write_text(json.dumps(sample), encoding="utf-8")
+
+    recipe_file.write_text(
+        json.dumps(sample),
+        encoding="utf-8"
+    )
+
     assert load_recipes(recipe_file) == sample
 
 
@@ -97,8 +118,14 @@ def test_load_recipes_reads_json(tmp_path):
 
 def test_search_by_ingredient_finds_match():
     recipes = [
-        {"name": "Pasta", "ingredients": [{"name": "tomato"}]},
-        {"name": "Rice", "ingredients": [{"name": "rice"}]},
+        {
+            "name": "Pasta",
+            "ingredients": [{"name": "tomato"}],
+        },
+        {
+            "name": "Rice",
+            "ingredients": [{"name": "rice"}],
+        },
     ]
 
     result = search_by_ingredient(recipes, "tomato")
@@ -109,7 +136,10 @@ def test_search_by_ingredient_finds_match():
 
 def test_search_by_ingredient_ignores_case():
     recipes = [
-        {"name": "Pasta", "ingredients": [{"name": "Tomato"}]},
+        {
+            "name": "Pasta",
+            "ingredients": [{"name": "Tomato"}],
+        }
     ]
 
     result = search_by_ingredient(recipes, "TOMATO")
@@ -119,7 +149,10 @@ def test_search_by_ingredient_ignores_case():
 
 def test_search_by_ingredient_no_match():
     recipes = [
-        {"name": "Pasta", "ingredients": [{"name": "tomato"}]},
+        {
+            "name": "Pasta",
+            "ingredients": [{"name": "tomato"}],
+        }
     ]
 
     result = search_by_ingredient(recipes, "chicken")
@@ -129,7 +162,10 @@ def test_search_by_ingredient_no_match():
 
 def test_search_by_ingredient_empty_input():
     recipes = [
-        {"name": "Pasta", "ingredients": [{"name": "tomato"}]},
+        {
+            "name": "Pasta",
+            "ingredients": [{"name": "tomato"}],
+        }
     ]
 
     result = search_by_ingredient(recipes, "")
@@ -139,9 +175,18 @@ def test_search_by_ingredient_empty_input():
 
 def test_search_by_ingredient_multiple_matches():
     recipes = [
-        {"name": "Pasta", "ingredients": [{"name": "tomato"}]},
-        {"name": "Soup", "ingredients": [{"name": "tomato"}]},
-        {"name": "Rice", "ingredients": [{"name": "rice"}]},
+        {
+            "name": "Pasta",
+            "ingredients": [{"name": "tomato"}],
+        },
+        {
+            "name": "Soup",
+            "ingredients": [{"name": "tomato"}],
+        },
+        {
+            "name": "Rice",
+            "ingredients": [{"name": "rice"}],
+        },
     ]
 
     result = search_by_ingredient(recipes, "tomato")
@@ -149,7 +194,6 @@ def test_search_by_ingredient_multiple_matches():
     assert len(result) == 2
     assert result[0]["name"] == "Pasta"
     assert result[1]["name"] == "Soup"
-
 
 
 # Tests for Meal Planning
@@ -235,3 +279,202 @@ def test_display_meal_plan(capsys):
     assert "Tuesday: No meal assigned" in output
     assert "Sunday: No meal assigned" in output
 
+
+# Tests for Grocery List Generation
+
+
+def test_generate_grocery_list_empty_meal_plan():
+    recipes = [
+        {
+            "name": "Pasta",
+            "ingredients": [
+                {
+                    "name": "tomato",
+                    "quantity": 2,
+                    "unit": "cups",
+                }
+            ],
+        }
+    ]
+
+    result = generate_grocery_list({}, recipes)
+
+    assert result == []
+
+
+def test_generate_grocery_list_one_recipe():
+    recipes = [
+        {
+            "name": "Pasta",
+            "ingredients": [
+                {
+                    "name": "tomato",
+                    "quantity": 2,
+                    "unit": "cups",
+                },
+                {
+                    "name": "pasta",
+                    "quantity": 12,
+                    "unit": "oz",
+                },
+            ],
+        }
+    ]
+
+    meal_plan = {"Monday": "Pasta"}
+
+    result = generate_grocery_list(meal_plan, recipes)
+
+    assert result == [
+        {
+            "name": "tomato",
+            "quantity": 2,
+            "unit": "cups",
+        },
+        {
+            "name": "pasta",
+            "quantity": 12,
+            "unit": "oz",
+        },
+    ]
+
+
+def test_generate_grocery_list_multiple_days():
+    recipes = [
+        {
+            "name": "Pasta",
+            "ingredients": [
+                {
+                    "name": "tomato",
+                    "quantity": 2,
+                    "unit": "cups",
+                }
+            ],
+        },
+        {
+            "name": "Smoothie",
+            "ingredients": [
+                {
+                    "name": "milk",
+                    "quantity": 1,
+                    "unit": "cup",
+                }
+            ],
+        },
+    ]
+
+    meal_plan = {
+        "Monday": "Pasta",
+        "Tuesday": "Smoothie",
+    }
+
+    result = generate_grocery_list(meal_plan, recipes)
+
+    assert len(result) == 2
+    assert result[0]["name"] == "tomato"
+    assert result[1]["name"] == "milk"
+
+
+def test_generate_grocery_list_missing_recipe():
+    recipes = [
+        {
+            "name": "Pasta",
+            "ingredients": [],
+        }
+    ]
+
+    meal_plan = {"Monday": "Unknown Recipe"}
+
+    with pytest.raises(ValueError, match="Recipe not found"):
+        generate_grocery_list(meal_plan, recipes)
+
+
+def test_generate_grocery_list_skips_unassigned_days():
+    recipes = [
+        {
+            "name": "Pasta",
+            "ingredients": [
+                {
+                    "name": "pasta",
+                    "quantity": 12,
+                    "unit": "oz",
+                }
+            ],
+        }
+    ]
+
+    meal_plan = {
+        "Monday": "Pasta",
+        "Tuesday": "",
+    }
+
+    result = generate_grocery_list(meal_plan, recipes)
+
+    assert len(result) == 1
+    assert result[0]["name"] == "pasta"
+
+
+def test_generate_grocery_list_same_recipe_twice():
+    recipes = [
+        {
+            "name": "Pasta",
+            "ingredients": [
+                {
+                    "name": "pasta",
+                    "quantity": 12,
+                    "unit": "oz",
+                }
+            ],
+        }
+    ]
+
+    meal_plan = {
+        "Monday": "Pasta",
+        "Friday": "Pasta",
+    }
+
+    result = generate_grocery_list(meal_plan, recipes)
+
+    assert len(result) == 2
+    assert result[0]["quantity"] == 12
+    assert result[1]["quantity"] == 12
+
+
+def test_generate_grocery_list_does_not_modify_recipes():
+    recipes = [
+        {
+            "name": "Pasta",
+            "ingredients": [
+                {
+                    "name": "tomato",
+                    "quantity": 2,
+                    "unit": "cups",
+                }
+            ],
+        }
+    ]
+
+    meal_plan = {"Monday": "Pasta"}
+
+    result = generate_grocery_list(meal_plan, recipes)
+
+    result[0]["quantity"] = 100
+
+    assert recipes[0]["ingredients"][0]["quantity"] == 2
+
+
+def test_display_grocery_list(capsys):
+    grocery_list = [
+        {
+            "name": "tomato",
+            "quantity": 2,
+            "unit": "cups",
+        }
+    ]
+
+    display_grocery_list(grocery_list)
+
+    output = capsys.readouterr().out
+
+    assert "Grocery List" in output
+    assert "2 cups tomato" in output
